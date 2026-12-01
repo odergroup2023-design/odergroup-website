@@ -60,6 +60,7 @@ if RAPOR.exists():
     kosular = {}
     for f in sorted(RAPOR.glob("*.json")):
         # Sonu -1/-2/-3 ile bitmeyen dosyalar (index.json gibi) 4 Kasim kosusundan kalma,
+        # (firsat_raporu.py de ayni kurali uygular; iki tablo ayni 3 kosudan hesaplanir)
         # her gun yenilenmiyor. Eski degeri guncel gibi gostermemek icin atlanir.
         if not re.search(r"-\d+$", f.stem):
             continue
@@ -68,6 +69,13 @@ if RAPOR.exists():
         except Exception:
             y("| %s | - | - | - | - | OKUNAMADI |" % f.stem)
             continue
+        # 20 saatten eski kosu (Lighthouse basarisiz olup eski dosya kalmissa) medyana girmez.
+        try:
+            _t = datetime.datetime.fromisoformat(str(r.get("fetchTime", "")).replace("Z", "+00:00"))
+            if (datetime.datetime.now(datetime.timezone.utc) - _t).total_seconds() > 20 * 3600:
+                continue
+        except Exception:
+            pass
         a = r.get("audits", {})
         puan = round((r.get("categories", {}).get("performance", {}).get("score") or 0) * 100)
         def sayi(k):
