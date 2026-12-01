@@ -11,12 +11,22 @@ Neden medyan: GitHub paylasimli kosuculari degisken. Ayni sayfa ayni gun
 1,4 sn ve 4,0 sn olculdu. Tek olcume bakip sayfa suclandırilmaz.
 Dosya adlari: rapor/<sayfa>-1.json, -2.json, -3.json
 """
-import json, pathlib, statistics, sys
+import datetime, json, pathlib, statistics, sys
 
 KOK = pathlib.Path(__file__).resolve().parent.parent
 RAPOR = KOK / "rapor"
 ESIK_LCP = 2500
 ESIK_PUAN = 90
+
+
+def taze(r, saat=20):
+    """Kosu bugunku olcumden mi? Lighthouse basarisiz olursa (|| true) eski dosya
+    yerinde kalir; eski degeri guncel gibi gostermemek icin 20 saatten eskiyi atla."""
+    try:
+        t = datetime.datetime.fromisoformat(str(r.get("fetchTime", "")).replace("Z", "+00:00"))
+        return (datetime.datetime.now(datetime.timezone.utc) - t).total_seconds() < saat * 3600
+    except Exception:
+        return True
 
 # Firsat sirasi: LCP ye en cok etki edenden baslayarak
 FIRSATLAR = [
@@ -45,8 +55,11 @@ gruplar = {}
 if RAPOR.exists():
     for f in sorted(RAPOR.glob("*.json")):
         ad = f.stem
-        if "-" in ad and ad.rsplit("-", 1)[-1].isdigit():
-            ad = ad.rsplit("-", 1)[0]
+        # Yalniz <sayfa>-1/-2/-3.json kosulari. Ekisiz dosyalar (index.json gibi) 4 Kasim
+        # kosusundan kalma; durum_yaz.py ile ayni kural, medyan bugunku 3 kosudan.
+        if not ("-" in ad and ad.rsplit("-", 1)[-1].isdigit()):
+            continue
+        ad = ad.rsplit("-", 1)[0]
         gruplar.setdefault(ad, []).append(f)
 
 if not gruplar:
@@ -60,7 +73,9 @@ for ad, dosyalar in sorted(gruplar.items()):
     kosular = []
     for f in dosyalar:
         try:
-            kosular.append(json.loads(f.read_text(encoding="utf-8")))
+            r = json.loads(f.read_text(encoding="utf-8"))
+            if taze(r):
+                kosular.append(r)
         except Exception:
             pass
     if not kosular:
