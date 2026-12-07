@@ -1,0 +1,35 @@
+# Bir kerelik: Magaza ve Showroom kapak gorselinin 760 px surumunu uretir.
+# Yalniz perf-magaza-760 dalina itildiginde calisir; sonucu ayni dala commit eder.
+# main'e birlestikten sonra tetiklenmez (etkisizdir).
+name: Magaza 760 kapak (bir kerelik)
+
+on:
+  push:
+    branches: [perf-magaza-760]
+    paths:
+      - tools/magaza_760.py
+      - .github/workflows/magaza-760.yml
+
+permissions:
+  contents: write
+
+jobs:
+  uret:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+      - name: Paket
+        run: pip install pillow
+      - name: Uret ve dogrula
+        run: python tools/magaza_760.py
+      - name: Ayni dala kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add optimized/h-g084-760.webp
+          git commit -m "Magaza: 760 px kapak gorseli (otomatik uretim)"
+          git push
