@@ -1602,6 +1602,10 @@ const countBox=document.getElementById('hcount');
 if(dotsBox) dotsBox.innerHTML=slides.map((_,i)=>`<span data-g="${i}"></span>`).join('');
 const dots=dotsBox?[...dotsBox.children]:[];
 
+/* LCP: slayt ziyaretçinin ilk etkileşiminden (dokunma, tıklama, tuş, kaydırma) önce dönmez.
+   Önceden 4,2 sn'de 2. slayta geçiliyor, görseli o anda indiğinden PageSpeed LCP'yi 4,5 sn ölçüyordu.
+   Bu olaylar LCP ölçümünü zaten bitirdiği için sonraki geçişler LCP'yi etkilemez. */
+let oto=false;
 function show(i){
   i=(i+slides.length)%slides.length;
   slides[cur].classList.remove('on'); tabs[cur].classList.remove('on');
@@ -1613,9 +1617,10 @@ function show(i){
   if(dots[cur]) dots[cur].classList.add('on');
   if(countBox) countBox.innerHTML=`<b>${String(cur+1).padStart(2,'0')}</b> / ${String(slides.length).padStart(2,'0')}`;
   const b=t.querySelector('.prog'); if(b){b.style.animation='none';void b.offsetWidth;b.style.animation='';}
-  clearInterval(timer); if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches) timer=setInterval(()=>show(cur+1),SURE);
+  clearInterval(timer); if(oto&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches) timer=setInterval(()=>show(cur+1),SURE); else if(!oto&&b) b.style.animation='none';
 }
 show(0);
+['pointerdown','keydown','scroll','wheel','touchstart'].forEach(o=>addEventListener(o,()=>{if(oto)return;oto=true;show(cur);},{once:true,passive:true}));
 tabs.forEach(t=>t.addEventListener('click',e=>{e.stopPropagation();show(+t.dataset.go)}));
 dots.forEach(d=>d.addEventListener('click',e=>{e.stopPropagation();show(+d.dataset.g)}));
 
@@ -1638,7 +1643,7 @@ hero?.addEventListener('touchend',e=>{
 },{passive:true});
 /* fare üzerindeyken durdur */
 hero?.addEventListener('mouseenter',()=>clearInterval(timer));
-hero?.addEventListener('mouseleave',()=>{clearInterval(timer);if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(()=>show(cur+1),SURE)});
+hero?.addEventListener('mouseleave',()=>{clearInterval(timer);if(oto&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(()=>show(cur+1),SURE)});
 
 const burger=document.getElementById('burger'),menu=document.getElementById('menu');
 burger.addEventListener('click',()=>{const open=menu.classList.toggle('open');burger.setAttribute('aria-expanded',String(open));burger.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç');});
@@ -1909,7 +1914,7 @@ so.observe(document.querySelector('.stats'));
 })();
 
 </script>
-<script src="lead-form.js?v=20261127" defer></script>
+<script src="lead-form.js?v=20261208" defer></script>
 <script src="site-ui.js?v=20261012-2" defer></script>
 <script>
 /* LCP: ekran disindaki arka plan gorselleri (hizmet kartlari .ph/.ph2 ve 2.-3. slayt)
