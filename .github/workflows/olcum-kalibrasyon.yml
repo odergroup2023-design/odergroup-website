@@ -1,0 +1,119 @@
+name: Olcum kalibrasyonu (PSI ile ayni ayar)
+
+# Neden: Gunluk olcum Google etiketlerini (googletagmanager) tamamen engelliyordu.
+# Bu, sayfa yuklemesini kisaltip ana sayfa slaytinin 4,2 sn'de 2. gorsele
+# gecmesini olcum disinda birakiyordu; PageSpeed ise etiketleri yukledigi icin
+# bazen LCP'yi 2. slayttan 4,5 sn olcuyordu. Bu is ayni sayfayi dort ayarla
+# 5'er kez olcer ve sonucu PR yorumu olarak yazar:
+#   A_canli_eski : canli site, eski ayar (etiketler engelli)
+#   B_canli_yeni : canli site, yeni ayar (etiketler yuklenir, yalniz GA4 veri gonderimi engelli)
+#   C_ana_yerel  : main dali yerel sunucuda, yeni ayar
+#   D_dal_yerel  : bu dal yerel sunucuda, yeni ayar
+# GA4'e veri gitmez (google-analytics.com / analytics.google.com / doubleclick engelli).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [perf-slayt-form-olay]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  kalibrasyon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: dal }
+      - uses: actions/checkout@v5
+        with: { ref: main, path: ana }
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+      - name: Lighthouse kur
+        run: npm install -g lighthouse && lighthouse --version
+      - name: Yerel sunucular
+        run: |
+          (cd ana && nohup python3 -m http.server 8001 >/dev/null 2>&1 &)
+          (cd dal && nohup python3 -m http.server 8002 >/dev/null 2>&1 &)
+          sleep 3
+          curl -s -o /dev/null -w "ana %{http_code}\n" http://localhost:8001/
+          curl -s -o /dev/null -w "dal %{http_code}\n" http://localhost:8002/
+      - name: Olcumler (her ayar 5 kosu)
+        run: |
+          set -f
+          mkdir -p k
+          GA="--blocked-url-patterns=*google-analytics.com* --blocked-url-patterns=*analytics.google.com* --blocked-url-patterns=*doubleclick.net*"
+          ESKI="--blocked-url-patterns=*googletagmanager.com* $GA"
+          kos() {
+            ad=$1; url=$2; shift 2
+            for i in 1 2 3 4 5; do
+              lighthouse "$url" --quiet --chrome-flags="--headless=new --no-sandbox" \
+                --form-factor=mobile --only-categories=performance,accessibility \
+                $@ --output=json --output-path="k/$ad-$i.json" || true
+            done
+          }
+          kos A_canli_eski "https://www.odergroup.com.tr/" $ESKI
+          kos B_canli_yeni "https://www.odergroup.com.tr/" $GA
+          kos C_ana_yerel "http://localhost:8001/" $GA
+          kos D_dal_yerel "http://localhost:8002/" $GA
+          ls k | wc -l
+      - name: Ozet
+        run: |
+          python3 - <<'PY'
+          import json, glob, statistics
+          ayarlar = ["A_canli_eski", "B_canli_yeni", "C_ana_yerel", "D_dal_yerel"]
+          ozet = ["| Ayar | Gecerli kosu | Puan ortanca | LCP ortanca (ms) | LCP en kotu (ms) | LCP 1. slayt disinda |", "|---|---|---|---|---|---|"]
+          satir = ["| Ayar | Kosu | Puan | LCP | TBT | SI | LCP ogesi |", "|---|---|---|---|---|---|---|"]
+          erisim = []
+          for ad in ayarlar:
+              P, L, kotu = [], [], 0
+              for f in sorted(glob.glob("k/" + ad + "-*.json")):
+                  try:
+                      r = json.load(open(f))
+                  except Exception:
+                      continue
+                  a, c = r.get("audits", {}), r.get("categories", {})
+                  if (c.get("performance") or {}).get("score") is None:
+                      continue
+                  p = round(c["performance"]["score"] * 100)
+                  l = a["largest-contentful-paint"]["numericValue"]
+                  el = ""
+                  try:
+                      el = a["largest-contentful-paint-element"]["details"]["items"][0]["items"][0]["node"].get("nodeLabel", "")
+                  except Exception:
+                      pass
+                  if "fuar stand" not in el.lower():
+                      kotu += 1
+                  P.append(p); L.append(l)
+                  satir.append("| %s | %s | %d | %.0f | %.0f | %.0f | %s |" % (ad, f.split("-")[-1][:-5], p, l, a["total-blocking-time"]["numericValue"], a["speed-index"]["numericValue"], el[:60].replace("|", "/")))
+                  if ad == "D_dal_yerel" and f.endswith("-1.json"):
+                      erisim.append("Erisilebilirlik puani: %s" % round(((c.get("accessibility") or {}).get("score") or 0) * 100))
+                      for k in ["color-contrast", "landmark-one-main"]:
+                          au = a.get(k, {})
+                          erisim.append("- %s: skor %s" % (k, au.get("score")))
+                          for it in ((au.get("details") or {}).get("items") or [])[:15]:
+                              nd = it.get("node", {})
+                              erisim.append("  - %s :: %s" % (nd.get("selector", "")[:90], (nd.get("explanation") or "")[:200].replace("\n", " ")))
+              if P:
+                  ozet.append("| %s | %d | %.0f | %.0f | %.0f | %d/%d |" % (ad, len(P), statistics.median(P), statistics.median(L), max(L), kotu, len(P)))
+              else:
+                  ozet.append("| %s | 0 | - | - | - | - |" % ad)
+          md = "## Olcum kalibrasyonu\n\n" + "\n".join(ozet) + "\n\n### Kosular\n\n" + "\n".join(satir) + "\n\n### Erisilebilirlik (dal)\n\n" + "\n".join(erisim) + "\n"
+          open("kalibrasyon.md", "w").write(md)
+          print(md)
+          PY
+          cat kalibrasyon.md >> $GITHUB_STEP_SUMMARY
+      - name: PR yorumu
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: 83, body: fs.readFileSync('kalibrasyon.md', 'utf8') });
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: kalibrasyon-json
+          path: k/
+          retention-days: 14
