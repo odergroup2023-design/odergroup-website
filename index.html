@@ -259,7 +259,7 @@ h1,h2,h3,h4,.dsp{font-family:'Archivo',sans-serif;letter-spacing:-.02em;line-hei
 .eyebrow:before{content:"";width:38px;height:1px;background:var(--ink);opacity:.45}
 h2.sec{font-size:clamp(1.7rem,3.2vw,2.7rem);font-weight:600;margin-bottom:18px;max-width:20ch}
 p.lead{color:var(--muted);max-width:640px;font-size:1.02rem;font-weight:300}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;font-family:'Archivo';font-weight:600;font-size:.86rem;letter-spacing:.04em;border-radius:2px;transition:.3s;cursor:pointer;border:1px solid transparent}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;font-family:'Archivo';font-weight:600;font-size:.86rem;letter-spacing:.04em;border-radius:2px;transition:background-color .3s,color .3s,border-color .3s;cursor:pointer;border:1px solid transparent}
 .btn-solid{background:var(--ink);color:#fff}.btn-solid:hover{background:var(--ink-2)}
 .btn-line{border-color:rgba(255,255,255,.45);color:#fff}.btn-line:hover{background:#fff;color:var(--ink)}
 .btn-linedark{border-color:var(--ink);color:var(--ink)}.btn-linedark:hover{background:var(--ink);color:#fff}
@@ -336,7 +336,7 @@ nav.menu{display:flex;gap:30px;align-items:center}
 .hnav svg{width:20px;height:20px}
 .hprev{left:22px}.hnext{right:22px}
 .hdots{position:absolute;left:50%;transform:translateX(-50%);bottom:108px;z-index:7;display:flex;gap:9px}
-.hdots span{width:26px;height:3px;background:rgba(255,255,255,.3);cursor:pointer;transition:.3s}
+.hdots span{width:26px;height:3px;background:rgba(255,255,255,.3);cursor:pointer;transition:background-color .3s} /* yalniz renk: width animasyonu birlestirilemiyordu (PageSpeed) */
 .hdots span.on{background:var(--arc);width:44px}
 .hcount{position:absolute;right:26px;bottom:112px;z-index:7;font-family:'Archivo';font-size:.72rem;
   letter-spacing:.16em;color:rgba(255,255,255,.72)}
