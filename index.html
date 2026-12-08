@@ -838,6 +838,8 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
 </header>
 
 <!-- ===== HERO ===== -->
+<!-- Erisilebilirlik: ana icerik isareti (main etiketi mobile.css main{} kuralina takildigi icin role kullanildi) -->
+<div id="icerik" role="main">
 <div class="hero" id="hero">
 
   <div class="slide on" data-i="0">
@@ -850,7 +852,7 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
       <h1 data-i18n="h1"><b>İç Dekorasyon</b>, Mağaza ve Fuar Standında Anahtar Teslim Uygulama</h1>
       <p>İç mekân tasarımından mağaza kurulumuna, fuar standından tadilata; tasarımdan üretime ve montajdan teslime tek muhatap.</p>
       <div class="btns">
-        <a class="btn btn-solid" style="background:var(--arc)" href="ic-dekorasyon.html">İç Dekorasyon Çözümleri</a>
+        <a class="btn btn-solid" style="background:#9A6A42" href="ic-dekorasyon.html">İç Dekorasyon Çözümleri</a>
         <a class="btn btn-line" href="#iletisim">Keşif ve Teklif Al</a>
       </div>
     </div>
@@ -880,7 +882,7 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
       <p class="h1" role="heading" aria-level="2">Çatı GES ve <b>Enerji Verimliliği</b> Danışmanlığı</p>
       <p>Çatı fizibilitesinden devreye almaya, teşvik ve finansman danışmanlığına kadar bütün süreç tek elden yürütülür.</p>
       <div class="btns">
-        <a class="btn btn-solid" style="background:var(--energy)" href="cati-ges.html">Çatı GES Fizibilitesi</a>
+        <a class="btn btn-solid" style="background:#357A54" href="cati-ges.html">Çatı GES Fizibilitesi</a>
         <a class="btn btn-line" href="https://oderenerji.com" target="_blank" rel="noopener">Solar Ekipman Tedariki</a>
       </div>
     </div>
@@ -1330,7 +1332,10 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
   </div>
 </div>
 
-<footer class="cv">
+</div><!-- /icerik -->
+
+<!-- footer content-visibility kullanmaz: ekran disindayken cizilmedigi icin erisilebilirlik denetimi koyu zemini goremiyor, beyaz yaziyi acik zeminde saniyordu -->
+<footer>
   <div class="wrap">
     <div class="fgrid">
       <div class="footer-brand">
