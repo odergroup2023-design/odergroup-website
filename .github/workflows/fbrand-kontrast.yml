@@ -1,0 +1,45 @@
+name: Tek seferlik - marka satiri kontrasti
+
+# .fbrand satirindaki opacity:.82, alt bilginin #9ba2a9 yazisini #858c93'e (4,41:1) dusuruyordu.
+# Esik 4,5:1. opacity kaldirilinca 5,9:1. Tum sayfalar ve toplu_duzenleme.py sablonu duzeltilir,
+# is bitince bu dosya kendini siler.
+
+on:
+  push:
+    branches: [perf-slayt-form-olay]
+    paths: [".github/workflows/fbrand-kontrast.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  duzelt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: opacity kaldir
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          desen = re.compile(r'(class=\\?"fbrand\\?"[^>\n]*?)opacity:\.82;')
+          toplam, dosya = 0, []
+          for p in sorted(pathlib.Path('.').glob('*.html')) + [pathlib.Path('tools/toplu_duzenleme.py')]:
+              s = p.read_text(encoding='utf-8')
+              y, n = desen.subn(r'\1', s)
+              if n:
+                  p.write_text(y, encoding='utf-8')
+                  toplam += n; dosya.append(p.name)
+          print('degisen dosya:', len(dosya), 'toplam:', toplam)
+          print('sablon degisti:', 'toplu_duzenleme.py' in dosya)
+          kalan = [p.name for p in pathlib.Path('.').glob('*.html') if re.search(r'fbrand[^>]*opacity', p.read_text(encoding='utf-8'))]
+          print('kalan:', kalan)
+          PY
+          grep -n "opacity" tools/toplu_duzenleme.py | head -5 || true
+      - name: Kaydet
+        run: |
+          git rm -q .github/workflows/fbrand-kontrast.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Marka satiri: opacity kaldirildi (kontrast 4,41 -> 5,9); tek seferlik is silindi"
+          git push
