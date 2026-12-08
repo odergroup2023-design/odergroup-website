@@ -38,6 +38,22 @@ def gunu_geldi(periyot):
 def kalan_gun(periyot):
     return (-GUN) % periyot
 
+def lcp_ogesi(a):
+    """LCP ogesinin etiketi. Lighthouse 13 bunu insight denetimlerine tasidi;
+    eski ad da denenir. Bulunamazsa bos doner (8.12.2026: eski olcum tablosu
+    LCP'nin ana sayfada hangi slayttan geldigini gostermedigi icin sorun gorulmedi)."""
+    for k in ("lcp-breakdown-insight", "largest-contentful-paint-element", "lcp-discovery-insight"):
+        yigin = [a.get(k)]
+        while yigin:
+            x = yigin.pop()
+            if isinstance(x, dict):
+                if x.get("nodeLabel"):
+                    return str(x["nodeLabel"])[:50].replace("|", "/")
+                yigin.extend(x.values())
+            elif isinstance(x, list):
+                yigin.extend(x)
+    return ""
+
 satir = []
 def y(s=""):
     satir.append(s)
@@ -55,8 +71,8 @@ y("## Mobil performans (Lighthouse, PSI kotasiz)")
 y("")
 esik_asan = []
 if RAPOR.exists():
-    y("| Sayfa | Puan | LCP (ms) | CLS | TBT (ms) | Durum |")
-    y("|---|---|---|---|---|---|")
+    y("| Sayfa | Puan | LCP (ms) | CLS | TBT (ms) | Durum | LCP ogesi |")
+    y("|---|---|---|---|---|---|---|")
     kosular = {}
     for f in sorted(RAPOR.glob("*.json")):
         # Sonu -1/-2/-3 ile bitmeyen dosyalar (index.json gibi) 4 Kasim kosusundan kalma,
@@ -85,12 +101,13 @@ if RAPOR.exists():
         lcp_sn = (a.get("largest-contentful-paint", {}).get("numericValue") or 0) / 1000.0
         kotu = lcp_sn > 2.5 or puan < 90
         kosular.setdefault(re.sub(r"-\d+$", "", f.stem), []).append((lcp_sn, puan))
-        y("| %s | %d | %s | %s | %s | %s |" % (
+        y("| %s | %d | %s | %s | %s | %s | %s |" % (
             f.stem, puan,
             lcp if lcp is not None else "-",
             a.get("cumulative-layout-shift", {}).get("displayValue", "-"),
             tbt if tbt is not None else "-",
-            "ESIK ASILDI" if kotu else "uygun"))
+            "ESIK ASILDI" if kotu else "uygun",
+            lcp_ogesi(a)))
     # Karar medyana gore verilir: ilk kosu genelde soguk baslangic,
     # tek bir kosu sayfayi acil listesine sokmamali.
     y("")

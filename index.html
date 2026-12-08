@@ -838,6 +838,8 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
 </header>
 
 <!-- ===== HERO ===== -->
+<!-- Erisilebilirlik: ana icerik isareti (main etiketi mobile.css main{} kuralina takildigi icin role kullanildi) -->
+<div id="icerik" role="main">
 <div class="hero" id="hero">
 
   <div class="slide on" data-i="0">
@@ -850,7 +852,7 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
       <h1 data-i18n="h1"><b>İç Dekorasyon</b>, Mağaza ve Fuar Standında Anahtar Teslim Uygulama</h1>
       <p>İç mekân tasarımından mağaza kurulumuna, fuar standından tadilata; tasarımdan üretime ve montajdan teslime tek muhatap.</p>
       <div class="btns">
-        <a class="btn btn-solid" style="background:var(--arc)" href="ic-dekorasyon.html">İç Dekorasyon Çözümleri</a>
+        <a class="btn btn-solid" style="background:#9A6A42" href="ic-dekorasyon.html">İç Dekorasyon Çözümleri</a>
         <a class="btn btn-line" href="#iletisim">Keşif ve Teklif Al</a>
       </div>
     </div>
@@ -880,7 +882,7 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
       <p class="h1" role="heading" aria-level="2">Çatı GES ve <b>Enerji Verimliliği</b> Danışmanlığı</p>
       <p>Çatı fizibilitesinden devreye almaya, teşvik ve finansman danışmanlığına kadar bütün süreç tek elden yürütülür.</p>
       <div class="btns">
-        <a class="btn btn-solid" style="background:var(--energy)" href="cati-ges.html">Çatı GES Fizibilitesi</a>
+        <a class="btn btn-solid" style="background:#357A54" href="cati-ges.html">Çatı GES Fizibilitesi</a>
         <a class="btn btn-line" href="https://oderenerji.com" target="_blank" rel="noopener">Solar Ekipman Tedariki</a>
       </div>
     </div>
@@ -1330,7 +1332,10 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
   </div>
 </div>
 
-<footer class="cv">
+</div><!-- /icerik -->
+
+<!-- footer content-visibility kullanmaz: ekran disindayken cizilmedigi icin erisilebilirlik denetimi koyu zemini goremiyor, beyaz yaziyi acik zeminde saniyordu -->
+<footer>
   <div class="wrap">
     <div class="fgrid">
       <div class="footer-brand">
@@ -1413,7 +1418,7 @@ footer{background:var(--ink-2);color:#9ba2a9;padding:70px 0 0;font-weight:300}
       <div><b>Acil Servis Talebi</b><a href="tel:+905345472239">+90 534 547 22 39</a></div>
     </div>
 
-    <div class="fbrand" style="margin-top:16px;font-size:.86rem;opacity:.82;line-height:1.6">
+    <div class="fbrand" style="margin-top:16px;font-size:.86rem;line-height:1.6">
       <strong>Öder Mimarlık</strong> ve <strong>ÖDER Enerji</strong>, ÖDER GROUP markalarıdır.
       <a href="https://odermimarlik.com/" target="_blank" rel="noopener">İç mimarlık ve mobilya: odermimarlik.com</a> ·
       <a href="https://oderenerji.com/" target="_blank" rel="noopener">Enerji ürünleri: oderenerji.com</a>
@@ -1602,6 +1607,10 @@ const countBox=document.getElementById('hcount');
 if(dotsBox) dotsBox.innerHTML=slides.map((_,i)=>`<span data-g="${i}"></span>`).join('');
 const dots=dotsBox?[...dotsBox.children]:[];
 
+/* LCP: slayt ziyaretçinin ilk etkileşiminden (dokunma, tıklama, tuş, kaydırma) önce dönmez.
+   Önceden 4,2 sn'de 2. slayta geçiliyor, görseli o anda indiğinden PageSpeed LCP'yi 4,5 sn ölçüyordu.
+   Bu olaylar LCP ölçümünü zaten bitirdiği için sonraki geçişler LCP'yi etkilemez. */
+let oto=false;
 function show(i){
   i=(i+slides.length)%slides.length;
   slides[cur].classList.remove('on'); tabs[cur].classList.remove('on');
@@ -1613,9 +1622,10 @@ function show(i){
   if(dots[cur]) dots[cur].classList.add('on');
   if(countBox) countBox.innerHTML=`<b>${String(cur+1).padStart(2,'0')}</b> / ${String(slides.length).padStart(2,'0')}`;
   const b=t.querySelector('.prog'); if(b){b.style.animation='none';void b.offsetWidth;b.style.animation='';}
-  clearInterval(timer); if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches) timer=setInterval(()=>show(cur+1),SURE);
+  clearInterval(timer); if(oto&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches) timer=setInterval(()=>show(cur+1),SURE); else if(!oto&&b) b.style.animation='none';
 }
 show(0);
+['pointerdown','keydown','scroll','wheel','touchstart'].forEach(o=>addEventListener(o,()=>{if(oto)return;oto=true;show(cur);},{once:true,passive:true}));
 tabs.forEach(t=>t.addEventListener('click',e=>{e.stopPropagation();show(+t.dataset.go)}));
 dots.forEach(d=>d.addEventListener('click',e=>{e.stopPropagation();show(+d.dataset.g)}));
 
@@ -1638,7 +1648,7 @@ hero?.addEventListener('touchend',e=>{
 },{passive:true});
 /* fare üzerindeyken durdur */
 hero?.addEventListener('mouseenter',()=>clearInterval(timer));
-hero?.addEventListener('mouseleave',()=>{clearInterval(timer);if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(()=>show(cur+1),SURE)});
+hero?.addEventListener('mouseleave',()=>{clearInterval(timer);if(oto&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(()=>show(cur+1),SURE)});
 
 const burger=document.getElementById('burger'),menu=document.getElementById('menu');
 burger.addEventListener('click',()=>{const open=menu.classList.toggle('open');burger.setAttribute('aria-expanded',String(open));burger.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç');});
@@ -1909,7 +1919,7 @@ so.observe(document.querySelector('.stats'));
 })();
 
 </script>
-<script src="lead-form.js?v=20261127" defer></script>
+<script src="lead-form.js?v=20261208" defer></script>
 <script src="site-ui.js?v=20261012-2" defer></script>
 <script>
 /* LCP: ekran disindaki arka plan gorselleri (hizmet kartlari .ph/.ph2 ve 2.-3. slayt)

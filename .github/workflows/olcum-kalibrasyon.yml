@@ -1,0 +1,194 @@
+name: PR dogrulama (ana sayfa ve olcum)
+
+# Kontrolcu katmani. Her main PR'inda ve bu dalda calisir; sonucu PR'a yorum yazar,
+# kritik kontrol basarisizsa is basarisiz olur (birlestirmeden once gorulur).
+#  1) Sozdizimi: index.html icindeki betikler ve lead-form.js node --check
+#  2) Slayt testi (deterministik): Chrome sanal zamanla 9 sn bekler, etkilesim yok.
+#     main'de slayt doner (LCP 2. slayta kayabilir); dalda 1. slaytta kalmali.
+#  3) Form olayi: sitenin gonderdigi olay adlari canli GTM kapsayicisinin
+#     GA4'e ilettigi listede mi
+#  4) Lighthouse (PageSpeed ile ayni kosul: etiketler yuklenir, GA4 veri gonderimi engelli)
+#     B canli site, C main yerel, D dal yerel; her biri 3 kosu; LCP ogesi yazilir
+#  5) Erisilebilirlik (dal): main isareti ve kontrast
+# GA4'e veri gitmez (google-analytics.com / analytics.google.com / doubleclick engelli).
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  dogrulama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: dal }
+      - uses: actions/checkout@v5
+        with: { ref: main, path: ana }
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+      - name: Lighthouse kur
+        run: npm install -g lighthouse && lighthouse --version
+      - name: Yerel sunucular
+        run: |
+          (cd ana && nohup python3 -m http.server 8001 >/dev/null 2>&1 &)
+          (cd dal && nohup python3 -m http.server 8002 >/dev/null 2>&1 &)
+          sleep 3
+          curl -s -o /dev/null -w "ana %{http_code}\n" http://localhost:8001/
+          curl -s -o /dev/null -w "dal %{http_code}\n" http://localhost:8002/
+      - name: 1-3 Sozdizimi, slayt testi, form olayi
+        run: |
+          mkdir -p k
+          python3 - <<'PY'
+          import re, subprocess, json, urllib.request
+          sonuc = []
+          kritik = []
+          # 1) sozdizimi
+          h = open("dal/index.html", encoding="utf-8").read()
+          bet = re.findall(r'<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)</script>', h)
+          hata = 0
+          for i, (oz, govde) in enumerate(bet):
+              if "ld+json" in oz or "application/json" in oz:
+                  continue
+              p = "k/betik_%d.js" % i
+              open(p, "w", encoding="utf-8").write(govde)
+              r = subprocess.run(["node", "--check", p], capture_output=True, text=True)
+              if r.returncode:
+                  hata += 1
+                  sonuc.append("- SOZDIZIMI HATASI betik %d: %s" % (i, r.stderr.strip()[:200]))
+          r = subprocess.run(["node", "--check", "dal/lead-form.js"], capture_output=True, text=True)
+          if r.returncode:
+              hata += 1
+              sonuc.append("- SOZDIZIMI HATASI lead-form.js: " + r.stderr.strip()[:200])
+          sonuc.insert(0, "- Sozdizimi: %d hata (index.html betikleri + lead-form.js)" % hata)
+          if hata:
+              kritik.append("sozdizimi")
+          # 2) slayt testi
+          def aktif(url):
+              r = subprocess.run(["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu",
+                                  "--virtual-time-budget=9000", "--dump-dom", url],
+                                 capture_output=True, text=True, timeout=120)
+              d = r.stdout
+              sl = re.findall(r'<div class="slide( on)?"', d)
+              return [i for i, s in enumerate(sl) if s], len(sl)
+          a_ana, n_ana = aktif("http://localhost:8001/")
+          a_dal, n_dal = aktif("http://localhost:8002/")
+          sonuc.append("- Slayt testi (9 sn, etkilesim yok): main aktif=%s/%d, dal aktif=%s/%d" % (a_ana, n_ana, a_dal, n_dal))
+          if a_dal != [0]:
+              kritik.append("slayt")
+              sonuc.append("  - BASARISIZ: dalda slayt etkilesimsiz doner")
+          # 3) form olayi ve GTM listesi
+          lf = open("dal/lead-form.js", encoding="utf-8").read()
+          try:
+              g = urllib.request.urlopen("https://www.googletagmanager.com/gtm.js?id=GTM-5V2QJ5ZR", timeout=30).read().decode("utf-8", "ignore")
+              m = re.search(r'"arg1":"\^\(([^)]*)\)\$"', g)
+              liste = m.group(1).split("|") if m else []
+          except Exception as e:
+              liste = []
+              sonuc.append("- GTM okunamadi: %s" % e)
+          gonder = "teklif_formu_gonderildi" if "teklif_formu_gonderildi" in lf else "generate_lead"
+          ok = gonder in liste
+          sonuc.append("- Form donusum olayi: %s -> GTM listesinde: %s (liste: %s)" % (gonder, "EVET" if ok else "HAYIR", ", ".join(liste)))
+          if not ok:
+              kritik.append("form-olayi")
+          open("k/kontrol.md", "w", encoding="utf-8").write("\n".join(sonuc) + "\n")
+          open("k/kritik.txt", "w").write(",".join(kritik))
+          print("\n".join(sonuc))
+          PY
+      - name: 4-5 Lighthouse ve erisilebilirlik
+        run: |
+          set -f
+          GA="--blocked-url-patterns=*google-analytics.com* --blocked-url-patterns=*analytics.google.com* --blocked-url-patterns=*doubleclick.net*"
+          kos() {
+            ad=$1; url=$2
+            for i in 1 2 3; do
+              lighthouse "$url" --quiet --chrome-flags="--headless=new --no-sandbox" \
+                --form-factor=mobile --only-categories=performance,accessibility \
+                $GA --output=json --output-path="k/$ad-$i.json" || true
+            done
+          }
+          kos B_canli "https://www.odergroup.com.tr/"
+          kos C_ana_yerel "http://localhost:8001/"
+          kos D_dal_yerel "http://localhost:8002/"
+      - name: Ozet
+        run: |
+          python3 - <<'PY'
+          import json, glob, statistics
+          def oge(a):
+              for k in ("lcp-breakdown-insight", "largest-contentful-paint-element", "lcp-discovery-insight"):
+                  yig = [a.get(k)]
+                  while yig:
+                      x = yig.pop()
+                      if isinstance(x, dict):
+                          if x.get("nodeLabel"):
+                              return str(x["nodeLabel"])[:55].replace("|", "/")
+                          yig.extend(x.values())
+                      elif isinstance(x, list):
+                          yig.extend(x)
+              return "?"
+          ozet = ["| Ayar | Kosu | Puan ortanca | LCP ortanca (ms) | LCP en kotu (ms) | Erisilebilirlik |", "|---|---|---|---|---|---|"]
+          satir = ["| Ayar | Kosu | Puan | LCP | TBT | LCP ogesi |", "|---|---|---|---|---|---|"]
+          eris = []
+          kritik = open("k/kritik.txt").read().strip()
+          kritik = [x for x in kritik.split(",") if x]
+          for ad in ["B_canli", "C_ana_yerel", "D_dal_yerel"]:
+              P, L, E = [], [], []
+              for f in sorted(glob.glob("k/" + ad + "-*.json")):
+                  try:
+                      r = json.load(open(f))
+                  except Exception:
+                      continue
+                  a, c = r.get("audits", {}), r.get("categories", {})
+                  if (c.get("performance") or {}).get("score") is None:
+                      continue
+                  p = round(c["performance"]["score"] * 100); l = a["largest-contentful-paint"]["numericValue"]
+                  e = round(((c.get("accessibility") or {}).get("score") or 0) * 100)
+                  P.append(p); L.append(l); E.append(e)
+                  satir.append("| %s | %s | %d | %.0f | %.0f | %s |" % (ad, f.split("-")[-1][:-5], p, l, a["total-blocking-time"]["numericValue"], oge(a)))
+                  if ad == "D_dal_yerel" and f.endswith("-1.json"):
+                      for k in ["landmark-one-main", "color-contrast"]:
+                          au = a.get(k, {})
+                          eris.append("- %s: skor %s" % (k, au.get("score")))
+                          for it in ((au.get("details") or {}).get("items") or [])[:12]:
+                              nd = it.get("node", {})
+                              eris.append("  - %s :: %s" % (nd.get("selector", "")[:90], (nd.get("explanation") or "")[:180].replace("\n", " ")))
+                          if au.get("score") == 0:
+                              kritik.append("erisilebilirlik-" + k)
+              if P:
+                  ozet.append("| %s | %d | %.0f | %.0f | %.0f | %d |" % (ad, len(P), statistics.median(P), statistics.median(L), max(L), statistics.median(E)))
+          md = "## PR dogrulama\n\n" + open("k/kontrol.md", encoding="utf-8").read() + "\n" + "\n".join(ozet) + "\n\n" + "\n".join(satir) + "\n\n### Erisilebilirlik (dal)\n\n" + "\n".join(eris) + "\n\n**Kritik:** " + (", ".join(kritik) if kritik else "yok") + "\n\nNot: yerel sunucu (python http.server) sikistirma ve HTTP/2 kullanmadigi icin yerel LCP canlidan yuksek cikar; C ve D birbiriyle karsilastirilir, canli ile degil.\n"
+          open("dogrulama.md", "w", encoding="utf-8").write(md)
+          open("kritik.txt", "w").write(",".join(kritik))
+          print(md)
+          PY
+          cat dogrulama.md >> $GITHUB_STEP_SUMMARY
+      - name: PR yorumu
+        if: always()
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('dogrulama.md')) return;
+            let no = context.payload.pull_request && context.payload.pull_request.number;
+            if (!no) {
+              const dal = context.ref.replace('refs/heads/', '');
+              const pr = await github.rest.pulls.list({ owner: context.repo.owner, repo: context.repo.repo, head: context.repo.owner + ':' + dal, state: 'open' });
+              if (pr.data.length) no = pr.data[0].number;
+            }
+            if (no) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: no, body: fs.readFileSync('dogrulama.md', 'utf8') });
+      - name: Kritik kontrol
+        run: |
+          K=$(cat kritik.txt)
+          if [ -n "$K" ]; then echo "Kritik kontrol basarisiz: $K"; exit 1; fi
+          echo "Kritik kontroller gecti."
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: dogrulama-json
+          path: k/
+          retention-days: 14

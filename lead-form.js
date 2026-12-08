@@ -8,6 +8,7 @@
      sendBeacon ile duz form adresine birakilir. Ziyaretciye hata gosterilmez.
    - 27.11.2026: yalniz sendBeacon kullanan surumde bir gercek gonderim e-postaya
      dusmedi; bu yuzden beacon yalniz son yedek.
+   Basarili gonderim GTM'e 'teklif_formu_gonderildi' olarak bildirilir (GA4 donusumu).
    Analitik olaylara ad, telefon, e-posta veya serbest metin gonderilmez. */
 (function () {
   'use strict';
@@ -20,7 +21,10 @@
     var p = { form_name: 'kesif_teklif_formu' };
     for (var k in ek) p[k] = ek[k];
     window.dataLayer = window.dataLayer || [];
-    var d = { event: ad, sayfa: window.location.pathname };
+    /* GTM yalniz listedeki olaylari GA4'e iletir (telefon_tiklama, teklif_formu_gonderildi vb.).
+       generate_lead listede olmadigi icin 26.11-08.12.2026 arasi donusumler GA4'e yazilmadi. */
+    var gtmAd = ad === 'generate_lead' ? 'teklif_formu_gonderildi' : ad;
+    var d = { event: gtmAd, sayfa: window.location.pathname };
     for (var j in p) d[j] = p[j];
     window.dataLayer.push(d);
     window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };

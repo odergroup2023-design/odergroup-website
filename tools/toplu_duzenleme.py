@@ -18,7 +18,7 @@ KOK = pathlib.Path(__file__).resolve().parent.parent
 
 MARKA = (
     '<div class="fbrand" style="margin-top:16px;font-size:.86rem;'
-    'opacity:.82;line-height:1.6">\n'
+    'line-height:1.6">\n'  # opacity kaldirildi: #9ba2a9 yazi 4,41:1'e dusuyordu (esik 4,5)
     '  <strong>\u00d6der Mimarl\u0131k</strong> ve <strong>\u00d6DER Enerji</strong>, '
     '\u00d6DER GROUP markalar\u0131d\u0131r.\n'
     '  <a href="https://odermimarlik.com/" target="_blank" rel="noopener">'

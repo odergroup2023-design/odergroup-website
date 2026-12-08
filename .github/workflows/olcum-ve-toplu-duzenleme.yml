@@ -50,9 +50,11 @@ jobs:
       - name: Lighthouse kur
         run: npm install -g lighthouse
 
-      # GA4 KIRLILIGI: Lighthouse gercek tarayici acar; Google etiketleri engellenmezse
-      # her kosu GA4'e ABD veri merkezinden "ziyaretci" olarak yazilir.
-      # Etiketler zaten yuklemeden 3,5 sn sonra geldigi icin LCP olcumu degismez.
+      # GA4 KIRLILIGI: Lighthouse gercek tarayici acar; GA4'e veri gonderen adresler
+      # (google-analytics.com, analytics.google.com, doubleclick.net) engellenir, boylece
+      # olcum GA4'e ziyaretci yazmaz. Etiket dosyalari (googletagmanager.com) ENGELLENMEZ:
+      # 8.12.2026 kalibrasyonu, etiketler engellenince olcumun PageSpeed'den farkli
+      # (daha kisa) bir sayfa yuklemesi olctugunu gosterdi. Ayar PageSpeed ile ayni tutulur.
       - name: 1 — Olcum (3 kosu, medyan icin)
         run: |
           mkdir -p rapor
@@ -61,7 +63,6 @@ jobs:
               lighthouse "https://www.odergroup.com.tr/$s.html" \
                 --quiet --chrome-flags="--headless --no-sandbox" \
                 --form-factor=mobile --only-categories=performance \
-                --blocked-url-patterns="*googletagmanager.com*" \
                 --blocked-url-patterns="*google-analytics.com*" \
                 --blocked-url-patterns="*analytics.google.com*" \
                 --blocked-url-patterns="*doubleclick.net*" \
