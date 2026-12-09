@@ -1,37 +1,37 @@
 # DURUM — otomatik uretildi
 
-Son olcum: **2026-12-08 15:44 UTC**
+Son olcum: **2026-12-09 18:04 UTC**
 
 > Bu dosya her otomasyon calismasinda OLCUMDEN yeniden yazilir.
 > Elle duzenlemeyin; bir sonraki calismada ustune yazilir.
 
 ## Mobil performans (Lighthouse, PSI kotasiz)
 
-| Sayfa | Puan | LCP (ms) | CLS | TBT (ms) | Durum |
-|---|---|---|---|---|---|
-| cati-ges-1 | 100 | 1589 | 0 | 0 | uygun |
-| cati-ges-2 | 100 | 1281 | 0.02 | 0 | uygun |
-| cati-ges-3 | 100 | 1435 | 0.02 | 0 | uygun |
-| index-1 | 95 | 1521 | 0 | 246 | uygun |
-| index-2 | 100 | 1655 | 0 | 0 | uygun |
-| index-3 | 100 | 1653 | 0 | 0 | uygun |
-| kurumsal-1 | 100 | 991 | 0.052 | 0 | uygun |
-| kurumsal-2 | 100 | 904 | 0.052 | 0 | uygun |
-| kurumsal-3 | 100 | 902 | 0.052 | 0 | uygun |
-| magaza-showroom-1 | 100 | 1539 | 0.018 | 0 | uygun |
-| magaza-showroom-2 | 100 | 1362 | 0.02 | 0 | uygun |
-| magaza-showroom-3 | 100 | 1059 | 0.02 | 0 | uygun |
-| teknik-hizmetler-tesis-yonetimi-1 | 100 | 1504 | 0.019 | 0 | uygun |
-| teknik-hizmetler-tesis-yonetimi-2 | 100 | 1505 | 0.019 | 0 | uygun |
-| teknik-hizmetler-tesis-yonetimi-3 | 100 | 1428 | 0.019 | 0 | uygun |
+| Sayfa | Puan | LCP (ms) | CLS | TBT (ms) | Durum | LCP ogesi |
+|---|---|---|---|---|---|---|
+| cati-ges-1 | 100 | 1290 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| cati-ges-2 | 100 | 1293 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| cati-ges-3 | 100 | 1430 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| index-1 | 99 | 1591 | 0 | 52 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| index-2 | 100 | 1755 | 0 | 0 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| index-3 | 100 | 1430 | 0 | 0 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| kurumsal-1 | 100 | 983 | 0.052 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| kurumsal-2 | 100 | 900 | 0.052 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| kurumsal-3 | 99 | 981 | 0.061 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| magaza-showroom-1 | 100 | 1446 | 0.018 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| magaza-showroom-2 | 100 | 1061 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| magaza-showroom-3 | 100 | 1433 | 0.05 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-1 | 100 | 1503 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-2 | 100 | 1530 | 0.018 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-3 | 100 | 1500 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
 
 **Medyan (karar bu tabloya gore verilir)**
 
 | Sayfa | Medyan LCP (sn) | Medyan puan | Durum |
 |---|---|---|---|
-| cati-ges | 1.4 | 100 | uygun |
-| index | 1.7 | 100 | uygun |
-| kurumsal | 0.9 | 100 | uygun |
+| cati-ges | 1.3 | 100 | uygun |
+| index | 1.6 | 100 | uygun |
+| kurumsal | 1.0 | 100 | uygun |
 | magaza-showroom | 1.4 | 100 | uygun |
 | teknik-hizmetler-tesis-yonetimi | 1.5 | 100 | uygun |
 
@@ -53,12 +53,12 @@ Esikler: LCP <= 2,5 sn · CLS <= 0,1 · mobil puan >= 90
 Asagidakiler giris (oturum) gerektirdigi icin kosucudan **olculemez**.
 Eski deger yazilmaz; durumlari yalnizca sen dogrulayabilirsin.
 
-- Google Isletme Profili — siradaki kontrol 1 gun sonra (her 7 gunde bir) · kategoriler, hizmet listesi, yeni yorumlar, haftalik gonderi
-- LinkedIn sirket sayfasi — siradaki kontrol 8 gun sonra (her 14 gunde bir) · adres alani, sahipsiz ikinci Oder Group sayfasi, gonderi
-- Bing Webmaster Tools — siradaki kontrol 26 gun sonra (her 30 gunde bir) · site ve sitemap kaydi, dizin durumu
-- Instagram / YouTube / Facebook — siradaki kontrol 26 gun sonra (her 30 gunde bir) · ad, adres, telefon, site baglantisi
-- Kompass ve sektor dizinleri — siradaki kontrol 26 gun sonra (her 30 gunde bir) · kayit var mi, bilgiler ayni mi
-- FM / AVM / zincir magaza tedarikci portallari — siradaki kontrol 26 gun sonra (her 30 gunde bir) · kayit durumu
+- **Google Isletme Profili** — **BUGUN KONTROL ET** (her 7 gunde bir) · kategoriler, hizmet listesi, yeni yorumlar, haftalik gonderi
+- LinkedIn sirket sayfasi — siradaki kontrol 7 gun sonra (her 14 gunde bir) · adres alani, sahipsiz ikinci Oder Group sayfasi, gonderi
+- Bing Webmaster Tools — siradaki kontrol 25 gun sonra (her 30 gunde bir) · site ve sitemap kaydi, dizin durumu
+- Instagram / YouTube / Facebook — siradaki kontrol 25 gun sonra (her 30 gunde bir) · ad, adres, telefon, site baglantisi
+- Kompass ve sektor dizinleri — siradaki kontrol 25 gun sonra (her 30 gunde bir) · kayit var mi, bilgiler ayni mi
+- FM / AVM / zincir magaza tedarikci portallari — siradaki kontrol 25 gun sonra (her 30 gunde bir) · kayit durumu
 
 Ayrica otomasyonun ureteMEYECEGI, yalnizca senden gelebilecek veriler:
 
