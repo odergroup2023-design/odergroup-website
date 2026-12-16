@@ -1,6 +1,6 @@
 # DURUM — otomatik uretildi
 
-Son olcum: **2026-12-16 00:34 UTC**
+Son olcum: **2026-12-16 15:30 UTC**
 
 > Bu dosya her otomasyon calismasinda OLCUMDEN yeniden yazilir.
 > Elle duzenlemeyin; bir sonraki calismada ustune yazilir.
@@ -9,31 +9,31 @@ Son olcum: **2026-12-16 00:34 UTC**
 
 | Sayfa | Puan | LCP (ms) | CLS | TBT (ms) | Durum | LCP ogesi |
 |---|---|---|---|---|---|---|
-| cati-ges-1 | 100 | 1587 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| cati-ges-2 | 100 | 1284 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| cati-ges-3 | 100 | 1433 | 0.02 | 73 | uygun | body.page-service > div.hero > div#hbg |
-| index-1 | 94 | 1448 | 0 | 282 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
-| index-2 | 100 | 1654 | 0 | 0 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
-| index-3 | 100 | 1655 | 0 | 0 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
-| kurumsal-1 | 99 | 907 | 0.061 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
-| kurumsal-2 | 99 | 909 | 0.061 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
-| kurumsal-3 | 100 | 996 | 0.052 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
-| magaza-showroom-1 | 95 | 2882 | 0.018 | 0 | ESIK ASILDI | body.page-service > div.hero > div#hbg |
+| cati-ges-1 | 100 | 1586 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| cati-ges-2 | 100 | 1579 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| cati-ges-3 | 100 | 1429 | 0.018 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| index-1 | 92 | 1476 | 0 | 335 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| index-2 | 100 | 1653 | 0 | 9 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| index-3 | 100 | 1443 | 0 | 0 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| kurumsal-1 | 99 | 902 | 0.061 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| kurumsal-2 | 99 | 901 | 0.061 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| kurumsal-3 | 100 | 988 | 0 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| magaza-showroom-1 | 100 | 1449 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
 | magaza-showroom-2 | 100 | 1354 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| magaza-showroom-3 | 100 | 1362 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| teknik-hizmetler-tesis-yonetimi-1 | 100 | 1502 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| teknik-hizmetler-tesis-yonetimi-2 | 100 | 1434 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| teknik-hizmetler-tesis-yonetimi-3 | 100 | 1514 | 0.018 | 37 | uygun | body.page-service > div.hero > div#hbg |
+| magaza-showroom-3 | 100 | 1439 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-1 | 100 | 1295 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-2 | 100 | 1428 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-3 | 100 | 1503 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
 
 **Medyan (karar bu tabloya gore verilir)**
 
 | Sayfa | Medyan LCP (sn) | Medyan puan | Durum |
 |---|---|---|---|
-| cati-ges | 1.4 | 100 | uygun |
-| index | 1.7 | 100 | uygun |
+| cati-ges | 1.6 | 100 | uygun |
+| index | 1.5 | 100 | uygun |
 | kurumsal | 0.9 | 99 | uygun |
 | magaza-showroom | 1.4 | 100 | uygun |
-| teknik-hizmetler-tesis-yonetimi | 1.5 | 100 | uygun |
+| teknik-hizmetler-tesis-yonetimi | 1.4 | 100 | uygun |
 
 Esikler: LCP <= 2,5 sn · CLS <= 0,1 · mobil puan >= 90
 
