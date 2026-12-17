@@ -1,6 +1,6 @@
 # DURUM — otomatik uretildi
 
-Son olcum: **2026-12-16 15:30 UTC**
+Son olcum: **2026-12-17 11:05 UTC**
 
 > Bu dosya her otomasyon calismasinda OLCUMDEN yeniden yazilir.
 > Elle duzenlemeyin; bir sonraki calismada ustune yazilir.
@@ -9,31 +9,31 @@ Son olcum: **2026-12-16 15:30 UTC**
 
 | Sayfa | Puan | LCP (ms) | CLS | TBT (ms) | Durum | LCP ogesi |
 |---|---|---|---|---|---|---|
-| cati-ges-1 | 100 | 1586 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| cati-ges-2 | 100 | 1579 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| cati-ges-3 | 100 | 1429 | 0.018 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| index-1 | 92 | 1476 | 0 | 335 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
-| index-2 | 100 | 1653 | 0 | 9 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
-| index-3 | 100 | 1443 | 0 | 0 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
-| kurumsal-1 | 99 | 902 | 0.061 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
-| kurumsal-2 | 99 | 901 | 0.061 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
-| kurumsal-3 | 100 | 988 | 0 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
-| magaza-showroom-1 | 100 | 1449 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| magaza-showroom-2 | 100 | 1354 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| magaza-showroom-3 | 100 | 1439 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| teknik-hizmetler-tesis-yonetimi-1 | 100 | 1295 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| teknik-hizmetler-tesis-yonetimi-2 | 100 | 1428 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
-| teknik-hizmetler-tesis-yonetimi-3 | 100 | 1503 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| cati-ges-1 | 100 | 1400 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| cati-ges-2 | 100 | 1354 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| cati-ges-3 | 100 | 1213 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| index-1 | 97 | 1418 | 0 | 180 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| index-2 | 100 | 1399 | 0.001 | 15 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| index-3 | 100 | 1680 | 0 | 0 | uygun | Öder Group fuar standı — iki katlı kurumsal stand, |
+| kurumsal-1 | 99 | 909 | 0.061 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| kurumsal-2 | 100 | 902 | 0.052 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| kurumsal-3 | 100 | 901 | 0.052 | 0 | uygun | Başta kişisel ve teknik önderimiz olan, emekleri a |
+| magaza-showroom-1 | 100 | 1415 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| magaza-showroom-2 | 100 | 1415 | 0.018 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| magaza-showroom-3 | 100 | 1355 | 0.02 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-1 | 100 | 1501 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-2 | 100 | 1606 | 0.018 | 0 | uygun | body.page-service > div.hero > div#hbg |
+| teknik-hizmetler-tesis-yonetimi-3 | 100 | 1513 | 0.019 | 0 | uygun | body.page-service > div.hero > div#hbg |
 
 **Medyan (karar bu tabloya gore verilir)**
 
 | Sayfa | Medyan LCP (sn) | Medyan puan | Durum |
 |---|---|---|---|
-| cati-ges | 1.6 | 100 | uygun |
-| index | 1.5 | 100 | uygun |
-| kurumsal | 0.9 | 99 | uygun |
+| cati-ges | 1.4 | 100 | uygun |
+| index | 1.4 | 100 | uygun |
+| kurumsal | 0.9 | 100 | uygun |
 | magaza-showroom | 1.4 | 100 | uygun |
-| teknik-hizmetler-tesis-yonetimi | 1.4 | 100 | uygun |
+| teknik-hizmetler-tesis-yonetimi | 1.5 | 100 | uygun |
 
 Esikler: LCP <= 2,5 sn · CLS <= 0,1 · mobil puan >= 90
 
@@ -53,12 +53,12 @@ Esikler: LCP <= 2,5 sn · CLS <= 0,1 · mobil puan >= 90
 Asagidakiler giris (oturum) gerektirdigi icin kosucudan **olculemez**.
 Eski deger yazilmaz; durumlari yalnizca sen dogrulayabilirsin.
 
-- **Google Isletme Profili** — **BUGUN KONTROL ET** (her 7 gunde bir) · kategoriler, hizmet listesi, yeni yorumlar, haftalik gonderi
-- **LinkedIn sirket sayfasi** — **BUGUN KONTROL ET** (her 14 gunde bir) · adres alani, sahipsiz ikinci Oder Group sayfasi, gonderi
-- Bing Webmaster Tools — siradaki kontrol 18 gun sonra (her 30 gunde bir) · site ve sitemap kaydi, dizin durumu
-- Instagram / YouTube / Facebook — siradaki kontrol 18 gun sonra (her 30 gunde bir) · ad, adres, telefon, site baglantisi
-- Kompass ve sektor dizinleri — siradaki kontrol 18 gun sonra (her 30 gunde bir) · kayit var mi, bilgiler ayni mi
-- FM / AVM / zincir magaza tedarikci portallari — siradaki kontrol 18 gun sonra (her 30 gunde bir) · kayit durumu
+- Google Isletme Profili — siradaki kontrol 6 gun sonra (her 7 gunde bir) · kategoriler, hizmet listesi, yeni yorumlar, haftalik gonderi
+- LinkedIn sirket sayfasi — siradaki kontrol 13 gun sonra (her 14 gunde bir) · adres alani, sahipsiz ikinci Oder Group sayfasi, gonderi
+- Bing Webmaster Tools — siradaki kontrol 17 gun sonra (her 30 gunde bir) · site ve sitemap kaydi, dizin durumu
+- Instagram / YouTube / Facebook — siradaki kontrol 17 gun sonra (her 30 gunde bir) · ad, adres, telefon, site baglantisi
+- Kompass ve sektor dizinleri — siradaki kontrol 17 gun sonra (her 30 gunde bir) · kayit var mi, bilgiler ayni mi
+- FM / AVM / zincir magaza tedarikci portallari — siradaki kontrol 17 gun sonra (her 30 gunde bir) · kayit durumu
 
 Ayrica otomasyonun ureteMEYECEGI, yalnizca senden gelebilecek veriler:
 
