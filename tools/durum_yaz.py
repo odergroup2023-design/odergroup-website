@@ -182,8 +182,6 @@ for ad, ne, periyot in GIRIS_GEREKLI:
 y("")
 y("Ayrica otomasyonun ureteMEYECEGI, yalnizca senden gelebilecek veriler:")
 y("")
-y("- Dogrulanabilir sayilar: tamamlanan proje, hizmet verilen il, bakim sozlesmesi, ortalama mudahale suresi")
-y("- Hangi musteri adlarinin yayinlanabilecegi (yoksa tanimli anonim format)")
 y("- Ucuncu taraf kayitlari: sektor dizinleri, meslek odasi, tedarikci portallari")
 y("")
 
