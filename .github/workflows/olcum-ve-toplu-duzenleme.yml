@@ -1,4 +1,4 @@
-# Gunluk otomasyon — olcum, guvenli duzeltme, yayin, dogrulama, durum kaydi
+# Haftalik otomasyon (eski adi: Gunluk otomasyon) — olcum, guvenli duzeltme, yayin, dogrulama, durum kaydi
 #
 # Tasarim ilkesi: "dar sinif" bir inceleyiciyle degil, BETIKLERIN KENDISIYLE
 # sinirlanir. tools/ altindaki betikler yalnizca asagidaki donusumleri
@@ -21,7 +21,7 @@ name: Gunluk otomasyon
 
 on:
   schedule:
-    - cron: "20 4 * * *"
+    - cron: "20 4 * * 1"   # haftalik: her pazartesi (18.12.2026: gunlukten haftaliga)
   workflow_dispatch:
     inputs:
       kuru_calisma:
@@ -58,7 +58,7 @@ jobs:
       - name: 1 — Olcum (3 kosu, medyan icin)
         run: |
           mkdir -p rapor
-          for s in index kurumsal cati-ges teknik-hizmetler-tesis-yonetimi magaza-showroom; do
+          for s in index kurumsal cati-ges teknik-hizmetler-tesis-yonetimi magaza-showroom blog-kentsel-donusum-adim-adim blog-avm-magaza-tadilati-izinleri; do
             for i in 1 2 3; do
               lighthouse "https://www.odergroup.com.tr/$s.html" \
                 --quiet --chrome-flags="--headless --no-sandbox" \
@@ -78,6 +78,27 @@ jobs:
 
       - name: 3 — Durum kaydini olcumden uret
         run: python3 tools/durum_yaz.py | tee -a $GITHUB_STEP_SUMMARY
+
+      - name: 3b — Izlenen sayfalar (canli baslik, SSS, guncelleme tarihi)
+        run: |
+          python3 - <<'PY' | tee -a $GITHUB_STEP_SUMMARY
+          import re, urllib.request
+          S=['blog-kentsel-donusum-adim-adim','blog-avm-magaza-tadilati-izinleri','teknik-hizmetler-tesis-yonetimi','magaza-showroom','konut-villa','blog-fuar-standi-kurulum-sokum-sureci','blog-tescilli-yapi-restorasyon']
+          out=['','## Izlenen sayfalar (canli, haftalik)','','| Sayfa | Baslik | SSS sayisi | dateModified |','|---|---|---|---|']
+          for s in S:
+              try:
+                  h=urllib.request.urlopen('https://www.odergroup.com.tr/%s.html' % s, timeout=30).read().decode('utf-8','ignore')
+                  m=re.search(r'<title>([^<]*)</title>', h)
+                  d=re.search(r'"dateModified"\s*:\s*"([^"]+)"', h)
+                  q=len(re.findall(r'"@type"\s*:\s*"Question"', h))
+                  out.append('| %s | %s | %d | %s |' % (s, m.group(1) if m else '-', q, d.group(1) if d else '-'))
+              except Exception as e:
+                  out.append('| %s | HATA: %s | - | - |' % (s, e))
+          out.append('')
+          out.append('Search Console tiklamasi ve GA4 teklif sayisi giris gerektirir; kosucu okuyamaz. Haftalik raporda elle eklenir.')
+          open('DURUM.md','a',encoding='utf-8').write('\n'.join(out)+'\n')
+          print('\n'.join(out))
+          PY
 
       - name: 4 — Yayin (dar sinif, dogrudan main)
         id: yayin
