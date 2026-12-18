@@ -1,4 +1,4 @@
-# Gunluk otomasyon — olcum, guvenli duzeltme, yayin, dogrulama, durum kaydi
+# Haftalik otomasyon (eski adi: Gunluk otomasyon) — olcum, guvenli duzeltme, yayin, dogrulama, durum kaydi
 #
 # Tasarim ilkesi: "dar sinif" bir inceleyiciyle degil, BETIKLERIN KENDISIYLE
 # sinirlanir. tools/ altindaki betikler yalnizca asagidaki donusumleri
@@ -21,7 +21,7 @@ name: Gunluk otomasyon
 
 on:
   schedule:
-    - cron: "20 4 * * *"
+    - cron: "20 4 * * 1"   # haftalik: her pazartesi (18.12.2026: gunlukten haftaliga)
   workflow_dispatch:
     inputs:
       kuru_calisma:
@@ -58,7 +58,7 @@ jobs:
       - name: 1 — Olcum (3 kosu, medyan icin)
         run: |
           mkdir -p rapor
-          for s in index kurumsal cati-ges teknik-hizmetler-tesis-yonetimi magaza-showroom; do
+          for s in index kurumsal cati-ges teknik-hizmetler-tesis-yonetimi magaza-showroom blog-kentsel-donusum-adim-adim blog-avm-magaza-tadilati-izinleri; do
             for i in 1 2 3; do
               lighthouse "https://www.odergroup.com.tr/$s.html" \
                 --quiet --chrome-flags="--headless --no-sandbox" \
