@@ -363,7 +363,7 @@ addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
   var dl = function(ad, ek){
-    var o = {event: ad, sayfa: location.pathname};
+    var o = {event: ({phone_click:'telefon_tiklama',whatsapp_click:'whatsapp_tiklama',quote_cta_click:'teklif_cta_tiklama'})[ad] || ad, sayfa: location.pathname};
     if (ek) for (var k in ek) o[k] = ek[k];
     window.dataLayer.push(o);
     window.gtag('event', ad, Object.assign({sayfa: location.pathname}, ek || {}));
