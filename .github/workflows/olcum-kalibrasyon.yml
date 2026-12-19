@@ -5,7 +5,7 @@ name: PR dogrulama (ana sayfa ve olcum)
 #  1) Sozdizimi: index.html icindeki betikler ve lead-form.js node --check
 #  2) Slayt testi (deterministik): Chrome sanal zamanla 9 sn bekler, etkilesim yok.
 #     main'de slayt doner (LCP 2. slayta kayabilir); dalda 1. slaytta kalmali.
-#  3) Form olayi: sitenin gonderdigi olay adlari canli GTM kapsayicisinin
+#  3) Form ve tiklama olaylari (tum sayfalar): gonderilen olay adlari canli GTM kapsayicisinin
 #     GA4'e ilettigi listede mi
 #  4) Lighthouse (PageSpeed ile ayni kosul: etiketler yuklenir, GA4 veri gonderimi engelli)
 #     B canli site, C main yerel, D dal yerel; her biri 3 kosu; LCP ogesi yazilir
@@ -96,6 +96,58 @@ jobs:
           sonuc.append("- Form donusum olayi: %s -> GTM listesinde: %s (liste: %s)" % (gonder, "EVET" if ok else "HAYIR", ", ".join(liste)))
           if not ok:
               kritik.append("form-olayi")
+          # 3b) tiklama/form olaylari: her sayfanin GTM'e gonderdigi ad listede mi
+          # (PR #87 regresyonu: sayfalar phone_click/whatsapp_click gonderiyordu, GTM yalniz
+          #  telefon_tiklama/whatsapp_tiklama iletiyordu; eski 3. kontrol yalniz lead-form.js'e bakiyordu)
+          import glob
+          DONUSUM_HAM = {"phone_click","whatsapp_click","quote_cta_click","telefon_tiklama","whatsapp_tiklama","teklif_cta_tiklama","eposta_tiklama","generate_lead","teklif_formu_gonderildi"}
+          def olaylar(metin):
+              es = {}
+              m = re.search(r"\(\{([^{}]*)\}\)\[ad\]", metin)
+              if m:
+                  es.update(dict(re.findall(r"(\w+)\s*:\s*'(\w+)'", m.group(1))))
+              m2 = re.search(r"ad\s*===\s*'(\w+)'\s*\?\s*'(\w+)'", metin)
+              if m2:
+                  es[m2.group(1)] = m2.group(2)
+              ham = set(re.findall(r"(?<![\w])event\s*:\s*['\"](\w+)['\"]", metin))
+              ham |= set(re.findall(r"\b(?:dl|olay)\(\s*['\"](\w+)['\"]", metin))
+              return {h: es.get(h, h) for h in ham}
+          def denetle(ad, metin, liste, baglanti=True):
+              kr, bilgi = [], []
+              o = olaylar(metin)
+              giden = set(o.values())
+              for h, g in sorted(o.items()):
+                  if g in liste:
+                      continue
+                  (kr if h in DONUSUM_HAM else bilgi).append("%s: %s -> %s" % (ad, h, g))
+              if baglanti and 'href="tel:' in metin and "telefon_tiklama" not in giden:
+                  kr.append("%s: telefon baglantisi var, telefon_tiklama gonderilmiyor" % ad)
+              if baglanti and "wa.me" in metin and "whatsapp_tiklama" not in giden:
+                  kr.append("%s: WhatsApp baglantisi var, whatsapp_tiklama gonderilmiyor" % ad)
+              return kr, bilgi
+          _L = ["telefon_tiklama", "whatsapp_tiklama", "teklif_cta_tiklama"]
+          _eski = "<a href=\"tel:1\"></a><a href=\"https://wa.me/1\"></a><script>dataLayer.push({event:'phone_click'});dataLayer.push({event:'whatsapp_click'})</script>"
+          _yeni = _eski.replace("phone_click", "telefon_tiklama").replace("whatsapp_click", "whatsapp_tiklama")
+          assert denetle("eski", _eski, _L)[0], "olay denetimi eski hatayi yakalamadi"
+          assert not denetle("yeni", _yeni, _L)[0], "olay denetimi dogru kodu reddetti"
+          if liste:
+              okr, obilgi, say = [], [], 0
+              for yol in sorted(glob.glob("dal/*.html")) + ["dal/lead-form.js"]:
+                  try:
+                      metin = open(yol, encoding="utf-8").read()
+                  except OSError:
+                      continue
+                  say += 1
+                  a, b = denetle(yol.split("/")[-1], metin, liste, yol.endswith(".html"))
+                  okr += a
+                  obilgi += b
+              sonuc.append("- Tiklama/form olaylari (%d dosya): %s" % (say, "TAMAM" if not okr else "%d HATA" % len(okr)))
+              for s in okr[:20]:
+                  sonuc.append("  - HATA %s" % s)
+              if obilgi:
+                  sonuc.append("  - Bilgi, GTM'e iletilmeyen tanilama olaylari: %s" % ", ".join(sorted(set(x.split(" -> ")[-1] for x in obilgi))))
+              if okr:
+                  kritik.append("tiklama-olaylari")
           open("k/kontrol.md", "w", encoding="utf-8").write("\n".join(sonuc) + "\n")
           open("k/kritik.txt", "w").write(",".join(kritik))
           print("\n".join(sonuc))
