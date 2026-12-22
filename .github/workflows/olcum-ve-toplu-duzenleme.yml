@@ -17,7 +17,7 @@
 # Lighthouse kendi tarayicisiyla olcer: PageSpeed Insights API kotasi
 # hic kullanilmaz.
 
-name: Gunluk otomasyon
+name: Haftalik otomasyon
 
 on:
   schedule:
@@ -91,7 +91,7 @@ jobs:
                   m=re.search(r'<title>([^<]*)</title>', h)
                   d=re.search(r'"dateModified"\s*:\s*"([^"]+)"', h)
                   q=len(re.findall(r'"@type"\s*:\s*"Question"', h))
-                  out.append('| %s | %s | %d | %s |' % (s, m.group(1) if m else '-', q, d.group(1) if d else '-'))
+                  out.append('| %s | %s | %d | %s |' % (s, m.group(1).replace('|', '/') if m else '-', q, d.group(1) if d else '-'))
               except Exception as e:
                   out.append('| %s | HATA: %s | - | - |' % (s, e))
           out.append('')
@@ -113,7 +113,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           echo "ONCEKI=$(git rev-parse HEAD)" >> $GITHUB_ENV
           git add -A
-          git commit -m "Gunluk otomasyon: guvenli duzeltmeler ve durum kaydi"
+          git commit -m "Haftalik otomasyon: guvenli duzeltmeler ve durum kaydi"
           git push origin HEAD:main
           echo "yayinlandi=evet" >> $GITHUB_OUTPUT
           echo "Yayinlandi: $(git rev-parse --short HEAD)" >> $GITHUB_STEP_SUMMARY
@@ -183,7 +183,7 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const baslik = "Gunluk otomasyon basarisiz";
+            const baslik = "Haftalik otomasyon basarisiz";
             const govde = [
               "Calisma: " + context.runId,
               "Baglanti: https://github.com/" + context.repo.owner + "/" +
