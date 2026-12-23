@@ -1940,5 +1940,6 @@ so.observe(document.querySelector('.stats'));
 })();
 </script>
 <script>/* Sayfa ici baglantida tum bolumler cizilir; hedef konumu kaymaz. */document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)document.documentElement.classList.add('cv-off')},true);addEventListener('hashchange',function(){document.documentElement.classList.add('cv-off')});</script>
+<script>(function(){try{var p=new URLSearchParams(location.search);var f=document.querySelector("form");if(!f)return;var k=p.get("konu");var s=f.querySelector('select[name="konu"]');if(k&&s){for(var i=0;i<s.options.length;i++){if(s.options[i].value===k||s.options[i].text===k){s.selectedIndex=i;break;}}}var kay=(p.get("kaynak")||"").replace(/[^a-z0-9-]/g,"").slice(0,80);if(kay&&!f.querySelector('[name="kaynak_sayfa"]')){var h=document.createElement("input");h.type="hidden";h.name="kaynak_sayfa";h.value=kay;f.appendChild(h);}}catch(e){}})();</script>
 </body>
 </html>
